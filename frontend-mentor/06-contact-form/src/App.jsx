@@ -40,6 +40,36 @@ function App() {
 
   function handleSubmit(event) {
     event.preventDefault()
+    const newErrors = {}
+
+    const textInputs = ['firstName', 'lastName', 'messageBox', 'email']
+
+    for (const key of textInputs) {
+      if (userInputs[key].trim() === '') {
+        newErrors[key] = 'This field is required'
+      }
+    }
+
+    if (!userInputs.queryTypeInput) {
+      newErrors.queryTypeInput = 'Please select a query type'
+    }
+
+    if (!userInputs.consentInput) {
+      newErrors.consentInput = 'To submit this form, please consent to being contacted'
+    }
+    
+    if (!userInputs.email.includes('@') && !newErrors.email) {
+      newErrors.email = 'Please enter a valid email address'
+    }
+
+
+    
+
+    setInputErrors(newErrors)
+
+    if (Object.keys(newErrors).length > 0) {
+      return
+    }
 
     console.log(userInputs)
   }
@@ -49,7 +79,7 @@ function App() {
       <div className="bg-brand-white w-full max-w-184 rounded-2xl p-6 md:p-10">
         <h1 className="text-brand-grey-dark mb-6 text-3xl font-bold">Contact Us</h1>
 
-        <form action="" className="flex flex-col gap-6" onSubmit={handleSubmit}>
+        <form action="" className="flex flex-col gap-6" onSubmit={handleSubmit} noValidate>
           <div className="flex flex-col gap-6 md:flex-row">
             <div className="flex flex-1 flex-col gap-2">
               <label htmlFor="f-name-input" className="text-brand-grey-dark">
@@ -63,6 +93,9 @@ function App() {
                 id="f-name-input"
                 className="border-brand-green rounded-lg border px-4 py-3"
               />
+              {inputErrors.firstName && (
+                <p className="text-brand-red italic">{inputErrors.firstName}</p>
+              )}
             </div>
 
             <div className="flex flex-1 flex-col gap-2">
@@ -77,6 +110,9 @@ function App() {
                 id="l-name-input"
                 className="border-brand-green rounded-lg border px-4 py-3"
               />
+              {inputErrors.lastName && (
+                <p className="text-brand-red italic">{inputErrors.lastName}</p>
+              )}
             </div>
           </div>
 
@@ -92,6 +128,7 @@ function App() {
               id="email-input"
               className="border-brand-green rounded-lg border px-4 py-3"
             />
+            {inputErrors.email && <p className="text-brand-red italic">{inputErrors.email}</p>}
           </div>
 
           <fieldset className="flex flex-col gap-4 md:flex-row">
@@ -127,6 +164,9 @@ function App() {
               </label>
             </div>
           </fieldset>
+          {inputErrors.queryTypeInput && (
+            <p className="text-brand-red italic">{inputErrors.queryTypeInput}</p>
+          )}
 
           <div className="flex flex-col gap-2">
             <label htmlFor="message-box" className="text-brand-grey-dark">
@@ -139,6 +179,9 @@ function App() {
               id="message-box"
               className="border-brand-green h-26 rounded-lg border px-4 py-3"
             ></textarea>
+            {inputErrors.messageBox && (
+              <p className="text-brand-red italic">{inputErrors.messageBox}</p>
+            )}
           </div>
 
           <div className="flex items-center gap-4">
@@ -154,6 +197,9 @@ function App() {
               I consent to being contacted by the team *
             </label>
           </div>
+          {inputErrors.consentInput && (
+            <p className="text-brand-red block italic">{inputErrors.consentInput}</p>
+          )}
 
           <button
             type="submit"
