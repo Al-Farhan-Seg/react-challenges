@@ -1,14 +1,18 @@
 import { useState } from 'react'
+import successIcon from '../contact-form-main/assets/images/icon-success-check.svg'
+
+const emptyForm = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  messageBox: '',
+  consentInput: false,
+  queryTypeInput: '',
+}
 
 function App() {
-  const [userInputs, setUserInputs] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    messageBox: '',
-    consentInput: false,
-    queryTypeInput: '',
-  })
+  const [userInputs, setUserInputs] = useState(emptyForm)
+  const [isSuccess, setIsSuccess] = useState(false)
 
   const [inputErrors, setInputErrors] = useState({
     firstName: '',
@@ -19,15 +23,6 @@ function App() {
     queryTypeInput: '',
   })
 
-  /* // Before adding for the CheckBoX
-  function handleChange(event) {
-    setUserInputs((prev) => ({
-      ...prev,
-      [event.target.name]: event.target.value,
-    }))
-    console.log(event.target.value, event.target.checked)
-  }*/
-
   function handleChange(event) {
     const { name, type, value, checked } = event.target
     setUserInputs((prev) => ({
@@ -35,7 +30,10 @@ function App() {
       [name]: type === 'checkbox' ? checked : value,
     }))
 
-    console.log(name, type, value, checked)
+    setInputErrors((prev) => ({
+      ...prev,
+      [name]: '',
+    }))
   }
 
   function handleSubmit(event) {
@@ -57,13 +55,10 @@ function App() {
     if (!userInputs.consentInput) {
       newErrors.consentInput = 'To submit this form, please consent to being contacted'
     }
-    
+
     if (!userInputs.email.includes('@') && !newErrors.email) {
       newErrors.email = 'Please enter a valid email address'
     }
-
-
-    
 
     setInputErrors(newErrors)
 
@@ -71,7 +66,9 @@ function App() {
       return
     }
 
-    console.log(userInputs)
+    setIsSuccess(true)
+    setTimeout(() => setIsSuccess(false), 3000)
+    setUserInputs(emptyForm)
   }
 
   return (
@@ -80,10 +77,22 @@ function App() {
         <h1 className="text-brand-grey-dark mb-6 text-3xl font-bold">Contact Us</h1>
 
         <form action="" className="flex flex-col gap-6" onSubmit={handleSubmit} noValidate>
+          {isSuccess && (
+            <div
+              role="status"
+              className="bg-brand-grey-dark text-brand-white fixed top-6 left-1/2 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-2 rounded-xl p-5 shadow-lg"
+            >
+              <p className="flex items-center gap-2 font-bold">
+                <img src={successIcon} alt="" />
+                Message Sent!
+              </p>
+              <p className="text-sm">Thanks for completing the form. We'll be in touch soon!</p>
+            </div>
+          )}
           <div className="flex flex-col gap-6 md:flex-row">
             <div className="flex flex-1 flex-col gap-2">
               <label htmlFor="f-name-input" className="text-brand-grey-dark">
-                First Name *
+                First Name <span aria-hidden="true" className="text-brand-green">*</span>
               </label>
               <input
                 name="firstName"
@@ -91,16 +100,21 @@ function App() {
                 onChange={handleChange}
                 type="text"
                 id="f-name-input"
-                className="border-brand-green rounded-lg border px-4 py-3"
+                className="border-brand-grey-muted hover:border-brand-green focus:border-brand-green aria-invalid:border-brand-red rounded-lg border px-4 py-3 focus:outline-none"
+                aria-describedby={inputErrors.firstName ? 'first-name-error' : undefined}
+                aria-invalid={!!inputErrors.firstName}
+                aria-required="true"
               />
               {inputErrors.firstName && (
-                <p className="text-brand-red italic">{inputErrors.firstName}</p>
+                <p id="first-name-error" role="alert" className="text-brand-red italic">
+                  {inputErrors.firstName}
+                </p>
               )}
             </div>
 
             <div className="flex flex-1 flex-col gap-2">
               <label htmlFor="l-name-input" className="text-brand-grey-dark">
-                Last Name *
+                Last Name <span aria-hidden="true" className="text-brand-green">*</span>
               </label>
               <input
                 name="lastName"
@@ -108,17 +122,22 @@ function App() {
                 onChange={handleChange}
                 type="text"
                 id="l-name-input"
-                className="border-brand-green rounded-lg border px-4 py-3"
+                className="border-brand-grey-muted hover:border-brand-green focus:border-brand-green aria-invalid:border-brand-red rounded-lg border px-4 py-3 focus:outline-none"
+                aria-describedby={inputErrors.lastName ? 'last-name-error' : undefined}
+                aria-invalid={!!inputErrors.lastName}
+                aria-required="true"
               />
               {inputErrors.lastName && (
-                <p className="text-brand-red italic">{inputErrors.lastName}</p>
+                <p id="last-name-error" role="alert" className="text-brand-red italic">
+                  {inputErrors.lastName}
+                </p>
               )}
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="email-input" className="text-brand-grey-dark">
-              Email Address *
+              Email Address <span aria-hidden="true" className="text-brand-green">*</span>
             </label>
             <input
               name="email"
@@ -126,15 +145,27 @@ function App() {
               onChange={handleChange}
               type="email"
               id="email-input"
-              className="border-brand-green rounded-lg border px-4 py-3"
+              className="border-brand-grey-muted hover:border-brand-green focus:border-brand-green aria-invalid:border-brand-red rounded-lg border px-4 py-3 focus:outline-none"
+              aria-describedby={inputErrors.email ? 'email-error' : undefined}
+              aria-invalid={!!inputErrors.email}
+              aria-required="true"
             />
-            {inputErrors.email && <p className="text-brand-red italic">{inputErrors.email}</p>}
+            {inputErrors.email && (
+              <p id="email-error" role="alert" className="text-brand-red italic">
+                {inputErrors.email}
+              </p>
+            )}
           </div>
 
-          <fieldset className="flex flex-col gap-4 md:flex-row">
-            <legend className="text-brand-grey-dark mb-2">Query Type *</legend>
+          <fieldset
+            role="radiogroup"
+            aria-required="true"
+            className="flex flex-col gap-4 md:flex-row"
+            aria-describedby={inputErrors.queryTypeInput ? 'query-type-error' : undefined}
+          >
+            <legend className="text-brand-grey-dark mb-2">Query Type <span aria-hidden="true" className="text-brand-green">*</span></legend>
 
-            <div className="border-brand-green flex items-center gap-4 rounded-lg border px-6 py-3 md:flex-1">
+            <div className="border-brand-grey-muted hover:border-brand-green focus-within:border-brand-green has-checked:bg-brand-green-light flex cursor-pointer items-center gap-4 rounded-lg border px-6 py-3 md:flex-1">
               <input
                 type="radio"
                 name="queryTypeInput"
@@ -142,14 +173,15 @@ function App() {
                 checked={userInputs.queryTypeInput === 'general'}
                 value="general"
                 id="general-query-input"
-                className="accent-brand-green"
+                aria-invalid={!!inputErrors.queryTypeInput}
+                className="border-brand-grey-muted size-5 shrink-0 cursor-pointer appearance-none rounded-full border bg-contain bg-center bg-no-repeat checked:border-transparent checked:bg-[url(../contact-form-main/assets/images/icon-radio-selected.svg)]"
               />
               <label htmlFor="general-query-input" className="text-brand-grey-dark">
                 General Enquiry
               </label>
             </div>
 
-            <div className="border-brand-green flex items-center gap-4 rounded-lg border px-6 py-3 md:flex-1">
+            <div className="border-brand-grey-muted hover:border-brand-green focus-within:border-brand-green has-checked:bg-brand-green-light flex cursor-pointer items-center gap-4 rounded-lg border px-6 py-3 md:flex-1">
               <input
                 type="radio"
                 name="queryTypeInput"
@@ -157,7 +189,8 @@ function App() {
                 checked={userInputs.queryTypeInput === 'support'}
                 value="support"
                 id="support-query-input"
-                className="accent-brand-green"
+                aria-invalid={!!inputErrors.queryTypeInput}
+                className="border-brand-grey-muted size-5 shrink-0 cursor-pointer appearance-none rounded-full border bg-contain bg-center bg-no-repeat checked:border-transparent checked:bg-[url(../contact-form-main/assets/images/icon-radio-selected.svg)]"
               />
               <label htmlFor="support-query-input" className="text-brand-grey-dark">
                 Support Request
@@ -165,22 +198,29 @@ function App() {
             </div>
           </fieldset>
           {inputErrors.queryTypeInput && (
-            <p className="text-brand-red italic">{inputErrors.queryTypeInput}</p>
+            <p id="query-type-error" role="alert" className="text-brand-red italic">
+              {inputErrors.queryTypeInput}
+            </p>
           )}
 
           <div className="flex flex-col gap-2">
             <label htmlFor="message-box" className="text-brand-grey-dark">
-              Message *
+              Message <span aria-hidden="true" className="text-brand-green">*</span>
             </label>
             <textarea
               name="messageBox"
               value={userInputs.messageBox}
               onChange={handleChange}
               id="message-box"
-              className="border-brand-green h-26 rounded-lg border px-4 py-3"
+              className="border-brand-grey-muted hover:border-brand-green focus:border-brand-green aria-invalid:border-brand-red h-60 rounded-lg border px-4 py-3 focus:outline-none md:h-26"
+              aria-describedby={inputErrors.messageBox ? 'message-error' : undefined}
+              aria-invalid={!!inputErrors.messageBox}
+              aria-required="true"
             ></textarea>
             {inputErrors.messageBox && (
-              <p className="text-brand-red italic">{inputErrors.messageBox}</p>
+              <p id="message-error" role="alert" className="text-brand-red italic">
+                {inputErrors.messageBox}
+              </p>
             )}
           </div>
 
@@ -191,19 +231,24 @@ function App() {
               onChange={handleChange}
               name="consentInput"
               id="consent-input"
-              className="border-brand-green accent-brand-green border"
+              className="border-brand-grey-muted size-4.5 shrink-0 cursor-pointer appearance-none rounded-sm border bg-contain bg-center bg-no-repeat checked:border-transparent checked:bg-[url(../contact-form-main/assets/images/icon-checkbox-check.svg)]"
+              aria-describedby={inputErrors.consentInput ? 'consent-error' : undefined}
+              aria-invalid={!!inputErrors.consentInput}
+              aria-required="true"
             />
             <label htmlFor="consent-input" className="text-brand-grey-dark">
-              I consent to being contacted by the team *
+              I consent to being contacted by the team <span aria-hidden="true" className="text-brand-green">*</span>
             </label>
           </div>
           {inputErrors.consentInput && (
-            <p className="text-brand-red block italic">{inputErrors.consentInput}</p>
+            <p id="consent-error" role="alert" className="text-brand-red italic">
+              {inputErrors.consentInput}
+            </p>
           )}
 
           <button
             type="submit"
-            className="bg-brand-green text-brand-white rounded-lg py-4 font-bold"
+            className="bg-brand-green hover:bg-brand-green-dark text-brand-white focus-visible:outline-brand-green cursor-pointer rounded-lg py-4 font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Submit
           </button>
